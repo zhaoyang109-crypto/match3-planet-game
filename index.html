@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星球消消乐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c1445 0%, #1a237e 50%, #311b92 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* 星空背景 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .game-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 2.5rem;
+            text-shadow: 0 0 20px rgba(100, 181, 246, 0.8), 0 0 40px rgba(100, 181, 246, 0.4);
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        .info-panel {
+            display: flex;
+            gap: 30px;
+            color: #fff;
+            font-size: 1.2rem;
+        }
+
+        .info-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px 24px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .info-item span {
+            color: #ffd54f;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(8, 60px);
+            grid-template-rows: repeat(8, 60px);
+            gap: 4px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(100, 181, 246, 0.1);
+            border: 2px solid rgba(100, 181, 246, 0.3);
+        }
+
+        .cell {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.15s ease;
+        }
+
+        .cell:hover {
+            transform: scale(1.08);
+            z-index: 10;
+        }
+
+        .planet {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.2s ease;
+            box-shadow: 
+                inset -8px -8px 20px rgba(0, 0, 0, 0.4),
+                inset 5px 5px 15px rgba(255, 255, 255, 0.2),
+                0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 地球 - 蓝绿色 */
+        .planet-earth {
+            background: linear-gradient(135deg, #1e88e5 0%, #43a047 50%, #1e88e5 100%);
+            box-shadow: 
+                inset -8px -8px 20px rgba(0, 0, 0, 0.4),
+                inset 5px 5px 15px rgba(255, 255, 255, 0.2),
+                0 0 15px rgba(30, 136, 229, 0.5), 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        .planet-earth::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            width: 14px;
+            height: 10px;
+            background: rgba(67, 160, 71, 0.7);
+            border-radius: 50%;
+            transform: rotate(-20deg);
+        }
+        .planet-earth::before {
+            content: '';
+            position: absolute;
+            bottom: 12px;
+            right: 10px;
+            width: 10px;
+            height: 8px;
+            background: rgba(67, 160, 71, 0.6);
+            border-radius: 50%;
+            transform: rotate(15deg);
+        }
+
+        /* 火星 - 红橙色 */
+        .planet-mars {
+            background: linear-gradient(135deg, #e64a19 0%, #ff7043 50%, #bf360c 100%);
+            box-shadow: 
+                inset -8px -8px 20px rgba(0, 0, 0, 0.4),
+                inset 5px 5px 15px rgba(255, 255, 255, 0.2),
+                0 0 15px rgba(230, 74, 25, 0.5), 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        .planet-mars::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 8px;
+            width: 6px;
+            height: 6px;
+            background: rgba(191, 54, 12, 0.6);
+            border-radius: 50%;
+            box-shadow: 18px 10px 0 2px rgba(191, 54, 12, 0.4), 8px 22px 0 1px rgba(191, 54, 12, 0.5);
+        }
+
+        /* 木星 - 橙黄条纹 */
+        .planet-jupiter {
+            background: linear-gradient(180deg, #d4a574 0%, #e8c39e 15%, #c9956c 25%, #f5deb3 35%, 
+                        #daa06d 50%, #f0d9b5 60%, #cd853f 75%, #e8c39e 90%, #d4a574 100%);
+            box-shadow: 
+                inset -8px -8px 20px rgba(0, 0, 0, 0.4),
+                inset 5px 5px 15px rgba(255, 255, 255, 0.2),
+                0 0 15px rgba(212, 165, 116, 0.5), 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        .planet-jupiter::after {
+            content: '';
+            position: absolute;
+            top: 28px;
+            left: 14px;
+            width: 18px;
+            height: 10px;
+            background: radial-gradient(ellipse, #c0392b 0%, #a93226 100%);
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+
+        /* 土星 - 金色带环 */
+        .planet-saturn {
+            background: linear-gradient(135deg, #f9a825 0%, #fdd835 50%, #f9a825 100%);
+            box-shadow: 
+                inset -8px -8px 20px rgba(0, 0, 0, 0.4),
+                inset 5px 5px 15px rgba(255, 255, 255, 0.2),
+                0 0 15px rgba(249, 168, 37, 0.5), 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        .planet-saturn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 68px;
+            height: 18px;
+            border: 3px solid rgba(249, 168, 37, 0.6);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) rotateX(70deg);
+            pointer-events: none;
+        }
+        .planet-saturn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 76px;
+            height: 22px;
+            border: 2px solid rgba(253, 216, 53, 0.4);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) rotateX(70deg);
+            pointer-events: none;
+        }
+
+        /* 海王星 - 深蓝色 */
+        .planet-neptune {
+            background: linear-gradient(135deg, #1565c0 0%, #42a5f5 50%, #0d47a1 100%);
+            box-shadow: 
+                inset -8px -8px 20px rgba(0, 0, 0, 0.4),
+                inset 5px 5px 15px rgba(255, 255, 255, 0.2),
+                0 0 15px rgba(21, 101, 192, 0.5), 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        .planet-neptune::after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 20px;
+            height: 6px;
+            background: rgba(129, 212, 250, 0.4);
+            border-radius: 50%;
+            transform: rotate(-10deg);
+        }
+
+        /* 紫色神秘星球 */
+        .planet-purple {
+            background: linear-gradient(135deg, #7b1fa2 0%, #ab47bc 50%, #4a148c 100%);
+            box-shadow: 
+                inset -8px -8px 20px rgba(0, 0, 0, 0.4),
+                inset 5px 5px 15px rgba(255, 255, 255, 0.2),
+                0 0 15px rgba(123, 31, 162, 0.5), 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        .planet-purple::after {
+            content: '✦';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 18px;
+        }
+
+        /* 选中状态 */
+        .cell.selected .planet {
+            animation: pulse 0.6s infinite ease-in-out;
+            box-shadow: 
+                inset -8px -8px 20px rgba(0, 0, 0, 0.4),
+                inset 5px 5px 15px rgba(255, 255, 255, 0.2),
+                0 0 25px rgba(255, 255, 255, 0.8), 0 0 50px rgba(255, 213, 79, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+
+        /* 消除动画 */
+        .cell.matched .planet {
+            animation: explode 0.4s forwards ease-out;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.7; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* 下落动画 */
+        .cell.falling {
+            animation: fall 0.3s ease-out;
+        }
+
+        @keyframes fall {
+            from { transform: translateY(-70px); opacity: 0.5; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* 交换动画 */
+        .cell.swapping {
+            transition: transform 0.2s ease-in-out;
+            z-index: 20;
+        }
+
+        /* 新生成动画 */
+        .cell.spawning .planet {
+            animation: spawn 0.3s ease-out;
+        }
+
+        @keyframes spawn {
+            from { transform: scale(0) rotate(180deg); opacity: 0; }
+            to { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        /* 提示动画 */
+        .cell.hint .planet {
+            animation: hint-pulse 0.8s infinite ease-in-out;
+        }
+
+        @keyframes hint-pulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.15); filter: brightness(1.3); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: white;
+            box-shadow: 0 4px 15px rgba(238, 90, 90, 0.4);
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(238, 90, 90, 0.6);
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            color: white;
+            box-shadow: 0 4px 15px rgba(41, 182, 246, 0.4);
+        }
+
+        .btn-hint:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(41, 182, 246, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* 连击提示 */
+        .combo-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ffd54f;
+            text-shadow: 0 0 20px rgba(255, 213, 79, 0.8), 0 0 40px rgba(255, 213, 79, 0.4);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 100;
+        }
+
+        .combo-text.show {
+            animation: combo-pop 0.8s ease-out forwards;
+        }
+
+        @keyframes combo-pop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -60%) scale(0.8); }
+        }
+
+        /* 分数飘字 */
+        .score-popup {
+            position: absolute;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffd54f;
+            text-shadow: 0 0 10px rgba(255, 213, 79, 0.8);
+            pointer-events: none;
+            animation: score-float 1s ease-out forwards;
+            z-index: 50;
+        }
+
+        @keyframes score-float {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1.5); }
+        }
+
+        /* 游戏结束遮罩 */
+        .game-over-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            backdrop-filter: blur(5px);
+        }
+
+        .game-over-overlay.show {
+            display: flex;
+        }
+
+        .game-over-content {
+            background: linear-gradient(135deg, #1a237e, #311b92);
+            padding: 40px 60px;
+            border-radius: 24px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(100, 181, 246, 0.3);
+        }
+
+        .game-over-content h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #ffd54f;
+        }
+
+        .game-over-content p {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+        }
+
+        .game-over-content span {
+            color: #4fc3f7;
+            font-weight: bold;
+            font-size: 1.8rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+
+    <div class="game-container">
+        <h1>🌌 星球消消乐 🪐</h1>
+
+        <div class="info-panel">
+            <div class="info-item">得分: <span id="score">0</span></div>
+            <div class="info-item">步数: <span id="moves">30</span></div>
+            <div class="info-item">连击: <span id="combo">0</span></div>
+        </div>
+
+        <div class="game-board" id="board"></div>
+
+        <div class="controls">
+            <button class="btn-restart" onclick="restartGame()">🔄 重新开始</button>
+            <button class="btn-hint" onclick="showHint()">💡 提示</button>
+        </div>
+    </div>
+
+    <div class="combo-text" id="comboText"></div>
+
+    <div class="game-over-overlay" id="gameOverOverlay">
+        <div class="game-over-content">
+            <h2>🎮 游戏结束!</h2>
+            <p>最终得分: <span id="finalScore">0</span></p>
+            <button class="btn-restart" onclick="restartGame()">再玩一次</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏配置
+        const BOARD_SIZE = 8;
+        const PLANET_TYPES = ['earth', 'mars', 'jupiter', 'saturn', 'neptune', 'purple'];
+        const PLANET_EMOJIS = {
+            earth: '🌍',
+            mars: '🔴',
+            jupiter: '🟠',
+            saturn: '🪐',
+            neptune: '🔵',
+            purple: '💜'
+        };
+        const INITIAL_MOVES = 30;
+
+        // 游戏状态
+        let board = [];
+        let selectedCell = null;
+        let score = 0;
+        let moves = INITIAL_MOVES;
+        let combo = 0;
+        let isProcessing = false;
+
+        // 初始化星空背景
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = (Math.random() * 3 + 1) + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // 获取随机星球类型
+        function getRandomPlanetType() {
+            return PLANET_TYPES[Math.floor(Math.random() * PLANET_TYPES.length)];
+        }
+
+        // 初始化棋盘
+        function initBoard() {
+            board = [];
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                board[row] = [];
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    let type;
+                    do {
+                        type = getRandomPlanetType();
+                    } while (
+                        (row >= 2 && board[row-1][col] === type && board[row-2][col] === type) ||
+                        (col >= 2 && board[row][col-1] === type && board[row][col-2] === type)
+                    );
+                    board[row][col] = type;
+                }
+            }
+        }
+
+        // 渲染棋盘
+        function renderBoard(animate = false) {
+            const boardEl = document.getElementById('board');
+            boardEl.innerHTML = '';
+
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell' + (animate ? ' spawning' : '');
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+
+                    if (board[row][col]) {
+                        const planet = document.createElement('div');
+                        planet.className = `planet planet-${board[row][col]}`;
+                        cell.appendChild(planet);
+                    }
+
+                    cell.addEventListener('click', () => handleCellClick(row, col));
+                    boardEl.appendChild(cell);
+                }
+            }
+        }
+
+        // 处理点击事件
+        function handleCellClick(row, col) {
+            if (isProcessing || moves <= 0) return;
+
+            const cells = document.querySelectorAll('.cell');
+            const clickedCell = cells[row * BOARD_SIZE + col];
+
+            if (!selectedCell) {
+                // 第一次选择
+                selectedCell = { row, col, element: clickedCell };
+                clickedCell.classList.add('selected');
+            } else if (selectedCell.row === row && selectedCell.col === col) {
+                // 点击同一个格子，取消选择
+                clickedCell.classList.remove('selected');
+                selectedCell = null;
+            } else if (isAdjacent(selectedCell.row, selectedCell.col, row, col)) {
+                // 点击相邻格子，尝试交换
+                selectedCell.element.classList.remove('selected');
+                trySwap(selectedCell.row, selectedCell.col, row, col);
+                selectedCell = null;
+            } else {
+                // 点击不相邻的格子，切换选择
+                selectedCell.element.classList.remove('selected');
+                selectedCell = { row, col, element: clickedCell };
+                clickedCell.classList.add('selected');
+            }
+        }
+
+        // 判断是否相邻
+        function isAdjacent(r1, c1, r2, c2) {
+            return (Math.abs(r1 - r2) === 1 && c1 === c2) || (Math.abs(c1 - c2) === 1 && r1 === r2);
+        }
+
+        // 尝试交换
+        async function trySwap(r1, c1, r2, c2) {
+            isProcessing = true;
+
+            // 执行交换动画
+            await animateSwap(r1, c1, r2, c2);
+
+            // 交换数据
+            [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+            renderBoard();
+
+            // 检查是否有匹配
+            const matches = findMatches();
+
+            if (matches.length > 0) {
+                moves--;
+                updateInfo();
+                combo = 0;
+                await processMatches();
+            } else {
+                // 无匹配，换回来
+                [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+                renderBoard();
+            }
+
+            isProcessing = false;
+            checkGameOver();
+        }
+
+        // 交换动画
+        function animateSwap(r1, c1, r2, c2) {
+            return new Promise(resolve => {
+                const cells = document.querySelectorAll('.cell');
+                const cell1 = cells[r1 * BOARD_SIZE + c1];
+                const cell2 = cells[r2 * BOARD_SIZE + c2];
+
+                cell1.classList.add('swapping');
+                cell2.classList.add('swapping');
+
+                setTimeout(() => {
+                    cell1.classList.remove('swapping');
+                    cell2.classList.remove('swapping');
+                    resolve();
+                }, 200);
+            });
+        }
+
+        // 查找所有匹配
+        function findMatches() {
+            const matches = new Set();
+
+            // 横向检查
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                for (let col = 0; col < BOARD_SIZE - 2; col++) {
+                    const type = board[row][col];
+                    if (type && type === board[row][col+1] && type === board[row][col+2]) {
+                        let endCol = col + 2;
+                        while (endCol + 1 < BOARD_SIZE && board[row][endCol+1] === type) endCol++;
+                        for (let c = col; c <= endCol; c++) matches.add(`${row},${c}`);
+                    }
+                }
+            }
+
+            // 纵向检查
+            for (let col = 0; col < BOARD_SIZE; col++) {
+                for (let row = 0; row < BOARD_SIZE - 2; row++) {
+                    const type = board[row][col];
+                    if (type && type === board[row+1][col] && type === board[row+2][col]) {
+                        let endRow = row + 2;
+                        while (endRow + 1 < BOARD_SIZE && board[endRow+1][col] === type) endRow++;
+                        for (let r = row; r <= endRow; r++) matches.add(`${r},${col}`);
+                    }
+                }
+            }
+
+            return Array.from(matches).map(s => {
+                const [r, c] = s.split(',').map(Number);
+                return { row: r, col: c };
+            });
+        }
+
+        // 处理匹配消除
+        async function processMatches() {
+            let matches = findMatches();
+
+            while (matches.length > 0) {
+                combo++;
+                showComboText(combo);
+
+                // 计算得分（连击加成）
+                const baseScore = matches.length * 10;
+                const comboBonus = Math.floor(baseScore * (combo - 1) * 0.5);
+                const totalScore = baseScore + comboBonus;
+                score += totalScore;
+
+                // 显示得分飘字
+                showScorePopup(matches[0], totalScore);
+
+                // 播放消除动画
+                await animateMatch(matches);
+
+                // 移除匹配的星球
+                for (const { row, col } of matches) {
+                    board[row][col] = null;
+                }
+
+                // 下落填充
+                await dropAndFill();
+
+                updateInfo();
+
+                // 继续检查新的匹配
+                matches = findMatches();
+            }
+        }
+
+        // 消除动画
+        function animateMatch(matches) {
+            return new Promise(resolve => {
+                const cells = document.querySelectorAll('.cell');
+                for (const { row, col } of matches) {
+                    cells[row * BOARD_SIZE + col].classList.add('matched');
+                }
+                setTimeout(() => resolve(), 400);
+            });
+        }
+
+        // 下落和填充
+        async function dropAndFill() {
+            // 下落
+            for (let col = 0; col < BOARD_SIZE; col++) {
+                let emptyRow = BOARD_SIZE - 1;
+                for (let row = BOARD_SIZE - 1; row >= 0; row--) {
+                    if (board[row][col] !== null) {
+                        if (row !== emptyRow) {
+                            board[emptyRow][col] = board[row][col];
+                            board[row][col] = null;
+                        }
+                        emptyRow--;
+                    }
+                }
+
+                // 填充新星球
+                for (let row = emptyRow; row >= 0; row--) {
+                    let type;
+                    do {
+                        type = getRandomPlanetType();
+                    } while (
+                        (row < BOARD_SIZE - 2 && board[row+1][col] === type && board[row+2][col] === type)
+                    );
+                    board[row][col] = type;
+                }
+            }
+
+            renderBoard(true);
+
+            // 等待下落动画完成
+            await new Promise(r => setTimeout(r, 300));
+        }
+
+        // 显示连击文字
+        function showComboText(comboCount) {
+            if (comboCount >= 2) {
+                const comboEl = document.getElementById('comboText');
+                comboEl.textContent = `${comboCount}x 连击! 🔥`;
+                comboEl.classList.remove('show');
+                void comboEl.offsetWidth; // 触发重排
+                comboEl.classList.add('show');
+            }
+        }
+
+        // 显示得分飘字
+        function showScorePopup(position, points) {
+            const cells = document.querySelectorAll('.cell');
+            const cell = cells[position.row * BOARD_SIZE + position.col];
+            const rect = cell.getBoundingClientRect();
+
+            const popup = document.createElement('div');
+            popup.className = 'score-popup';
+            popup.textContent = `+${points}`;
+            popup.style.left = rect.left + rect.width / 2 + 'px';
+            popup.style.top = rect.top + 'px';
+            document.body.appendChild(popup);
+
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        // 更新信息显示
+        function updateInfo() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('moves').textContent = moves;
+            document.getElementById('combo').textContent = combo;
+        }
+
+        // 检查游戏结束
+        function checkGameOver() {
+            if (moves <= 0) {
+                setTimeout(() => {
+                    document.getElementById('finalScore').textContent = score;
+                    document.getElementById('gameOverOverlay').classList.add('show');
+                }, 500);
+            }
+        }
+
+        // 显示提示
+        function showHint() {
+            if (isProcessing) return;
+
+            // 清除之前的提示
+            document.querySelectorAll('.hint').forEach(el => el.classList.remove('hint'));
+
+            // 寻找可交换的配对
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    // 检查右边
+                    if (col < BOARD_SIZE - 1) {
+                        [board[row][col], board[row][col+1]] = [board[row][col+1], board[row][col]];
+                        if (findMatches().length > 0) {
+                            [board[row][col], board[row][col+1]] = [board[row][col+1], board[row][col]];
+                            highlightHint(row, col, row, col+1);
+                            return;
+                        }
+                        [board[row][col], board[row][col+1]] = [board[row][col+1], board[row][col]];
+                    }
+
+                    // 检查下边
+                    if (row < BOARD_SIZE - 1) {
+                        [board[row][col], board[row+1][col]] = [board[row+1][col], board[row][col]];
+                        if (findMatches().length > 0) {
+                            [board[row][col], board[row+1][col]] = [board[row+1][col], board[row][col]];
+                            highlightHint(row, col, row+1, col);
+                            return;
+                        }
+                        [board[row][col], board[row+1][col]] = [board[row+1][col], board[row][col]];
+                    }
+                }
+            }
+        }
+
+        // 高亮提示
+        function highlightHint(r1, c1, r2, c2) {
+            const cells = document.querySelectorAll('.cell');
+            cells[r1 * BOARD_SIZE + c1].classList.add('hint');
+            cells[r2 * BOARD_SIZE + c2].classList.add('hint');
+
+            setTimeout(() => {
+                cells[r1 * BOARD_SIZE + c1].classList.remove('hint');
+                cells[r2 * BOARD_SIZE + c2].classList.remove('hint');
+            }, 2000);
+        }
+
+        // 重新开始游戏
+        function restartGame() {
+            score = 0;
+            moves = INITIAL_MOVES;
+            combo = 0;
+            selectedCell = null;
+            isProcessing = false;
+
+            document.getElementById('gameOverOverlay').classList.remove('show');
+            updateInfo();
+
+            initBoard();
+            renderBoard(true);
+        }
+
+        // 启动游戏
+        createStars();
+        initBoard();
+        renderBoard(true);
+    </script>
+</body>
+</html>
