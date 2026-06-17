@@ -113,197 +113,236 @@
         }
 
         .gem {
-            width: 48px;
-            height: 48px;
+            width: 50px;
+            height: 50px;
             position: relative;
             transition: all 0.2s ease;
-            clip-path: polygon(50% 0%, 85% 25%, 85% 70%, 50% 100%, 15% 70%, 15% 25%);
+            transform-style: preserve-3d;
         }
 
-        /* 红宝石 Ruby */
+        /* 宝石基础形状 - 圆形明亮式切割 */
+        .gem,
+        .gem::before,
+        .gem::after {
+            border-radius: 4px;
+        }
+
+        /* ========== 红宝石 Ruby - 深红鸽血红 ========== */
         .gem-ruby {
-            background: linear-gradient(135deg, #ff1744 0%, #ff5252 30%, #d50000 60%, #b71c1c 100%);
+            background:
+                /* 桌面主高光 */
+                linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.6) 25%, transparent 30%),
+                /* 左上大刻面 */
+                linear-gradient(150deg, rgba(255,80,80,0.8) 0%, rgba(200,30,60,1) 40%, transparent 70%),
+                /* 右上刻面 */
+                linear-gradient(30deg, rgba(255,50,80,0.7) 0%, rgba(180,20,50,1) 50%, transparent 80%),
+                /* 底部亭部深色 */
+                linear-gradient(180deg, rgba(120,10,30,0.9) 0%, rgba(80,5,15,1) 100%),
+                /* 基础红色 */
+                radial-gradient(ellipse at 35% 25%, #ff3d5c 0%, #e6194b 25%, #c41138 50%, #8b0a28 75%, #5c061a 100%);
             box-shadow:
-                inset -4px -4px 12px rgba(0, 0, 0, 0.5),
-                inset 4px 4px 12px rgba(255, 182, 193, 0.4),
-                0 0 18px rgba(255, 23, 68, 0.6), 0 0 36px rgba(255, 23, 68, 0.2);
+                /* 内部深度 */
+                inset 2px 2px 8px rgba(255,120,140,0.3),
+                inset -3px -3px 12px rgba(40,0,10,0.7),
+                inset 0 0 20px rgba(0,0,0,0.3),
+                /* 外发光 */
+                0 0 15px rgba(255,23,68,0.5), 0 0 30px rgba(255,23,68,0.15),
+                0 4px 12px rgba(0,0,0,0.4);
         }
         .gem-ruby::before {
             content: '';
             position: absolute;
-            top: 6px;
-            left: 10px;
-            width: 14px;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.45);
-            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-            transform: rotate(-15deg);
+            top: 3px; left: 5px;
+            width: 18px; height: 10px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+            border-radius: 50% 30% 20% 50%;
+            transform: rotate(-20deg);
+            filter: blur(1px);
         }
         .gem-ruby::after {
             content: '';
             position: absolute;
-            bottom: 8px;
-            right: 10px;
-            width: 10px;
-            height: 6px;
-            background: rgba(183, 28, 28, 0.5);
-            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-            transform: rotate(20deg);
+            bottom: 5px; right: 6px;
+            width: 12px; height: 7px;
+            background: linear-gradient(135deg, rgba(255,100,120,0.3) 0%, rgba(140,10,30,0.6) 100%);
+            border-radius: 40%;
+            transform: rotate(25deg);
         }
 
-        /* 蓝宝石 Sapphire */
+        /* ========== 蓝宝石 Sapphire - 皇家蓝 ========== */
         .gem-sapphire {
-            background: linear-gradient(135deg, #2979ff 0%, #448aff 30%, #1565c0 60%, #0d47a1 100%);
+            background:
+                linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.65) 25%, transparent 30%),
+                linear-gradient(150deg, rgba(100,160,255,0.8) 0%, rgba(30,80,200,1) 40%, transparent 70%),
+                linear-gradient(30deg, rgba(68,138,255,0.7) 0%, rgba(21,71,161,1) 50%, transparent 80%),
+                linear-gradient(180deg, rgba(15,50,130,0.9) 0%, rgba(8,30,90,1) 100%),
+                radial-gradient(ellipse at 35% 25%, #5c9cff 0%, #2979ff 25%, #1565c0 50%, #0d47a1 75%, #062a6b 100%);
             box-shadow:
-                inset -4px -4px 12px rgba(0, 0, 0, 0.5),
-                inset 4px 4px 12px rgba(187, 222, 251, 0.4),
-                0 0 18px rgba(41, 121, 255, 0.6), 0 0 36px rgba(41, 121, 255, 0.2);
+                inset 2px 2px 8px rgba(150,190,255,0.3),
+                inset -3px -3px 12px rgba(10,30,80,0.7),
+                inset 0 0 20px rgba(0,0,0,0.3),
+                0 0 15px rgba(41,121,255,0.5), 0 0 30px rgba(41,121,255,0.15),
+                0 4px 12px rgba(0,0,0,0.4);
         }
         .gem-sapphire::before {
             content: '';
             position: absolute;
-            top: 6px;
-            left: 10px;
-            width: 14px;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.5);
-            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-            transform: rotate(-15deg);
+            top: 3px; left: 5px;
+            width: 18px; height: 10px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+            border-radius: 50% 30% 20% 50%;
+            transform: rotate(-20deg);
+            filter: blur(1px);
         }
         .gem-sapphire::after {
             content: '';
             position: absolute;
-            bottom: 8px;
-            right: 10px;
-            width: 10px;
-            height: 6px;
-            background: rgba(13, 71, 161, 0.5);
-            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-            transform: rotate(20deg);
+            bottom: 5px; right: 6px;
+            width: 12px; height: 7px;
+            background: linear-gradient(135deg, rgba(100,160,255,0.3) 0%, rgba(13,71,161,0.6) 100%);
+            border-radius: 40%;
+            transform: rotate(25deg);
         }
 
-        /* 祖母绿 Emerald */
+        /* ========== 祖母绿 Emerald - 翠绿 ========== */
         .gem-emerald {
-            background: linear-gradient(135deg, #00e676 0%, #69f0ae 30%, #00c853 60%, #009624 100%);
+            background:
+                linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.6) 25%, transparent 30%),
+                linear-gradient(150deg, rgba(100,240,160,0.8) 0%, rgba(0,180,80,1) 40%, transparent 70%),
+                linear-gradient(30deg, rgba(105,240,174,0.7) 0%, rgba(0,150,64,1) 50%, transparent 80%),
+                linear-gradient(180deg, rgba(0,100,45,0.9) 0%, rgba(0,60,28,1) 100%),
+                radial-gradient(ellipse at 35% 25%, #5fff9a 0%, #00e676 25%, #00c853 50%, #009624 75%, #004d13 100%);
             box-shadow:
-                inset -4px -4px 12px rgba(0, 0, 0, 0.5),
-                inset 4px 4px 12px rgba(200, 230, 201, 0.4),
-                0 0 18px rgba(0, 230, 118, 0.6), 0 0 36px rgba(0, 230, 118, 0.2);
+                inset 2px 2px 8px rgba(180,245,210,0.3),
+                inset -3px -3px 12px rgba(0,60,25,0.7),
+                inset 0 0 20px rgba(0,0,0,0.3),
+                0 0 15px rgba(0,230,118,0.5), 0 0 30px rgba(0,230,118,0.15),
+                0 4px 12px rgba(0,0,0,0.4);
         }
         .gem-emerald::before {
             content: '';
             position: absolute;
-            top: 6px;
-            left: 10px;
-            width: 14px;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.45);
-            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-            transform: rotate(-15deg);
+            top: 3px; left: 5px;
+            width: 18px; height: 10px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+            border-radius: 50% 30% 20% 50%;
+            transform: rotate(-20deg);
+            filter: blur(1px);
         }
         .gem-emerald::after {
             content: '';
             position: absolute;
-            bottom: 8px;
-            right: 10px;
-            width: 10px;
-            height: 6px;
-            background: rgba(0, 150, 36, 0.5);
-            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-            transform: rotate(20deg);
+            bottom: 5px; right: 6px;
+            width: 12px; height: 7px;
+            background: linear-gradient(135deg rgba(100,220,150,0.3) 0%, rgba(0,150,36,0.6) 100%);
+            border-radius: 40%;
+            transform: rotate(25deg);
         }
 
-        /* 黄钻 Diamond */
+        /* ========== 黄钻 Diamond - 明亮黄钻 ========== */
         .gem-diamond {
-            background: linear-gradient(135deg, #ffea00 0%, #ffff00 25%, #ffd600 50%, #ffc107 75%, #ffab00 100%);
+            background:
+                linear-gradient(115deg, transparent 15%, rgba(255,255,255,0.85) 20%, transparent 25%),
+                linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.4) 45%, transparent 50%),
+                linear-gradient(150deg, rgba(255,250,180,0.9) 0%, rgba(255,215,0,1) 35%, transparent 65%),
+                linear-gradient(30deg, rgba(255,245,130,0.8) 0%, rgba(255,193,7,1) 50%, transparent 80%),
+                linear-gradient(180deg, rgba(200,160,0,0.8) 0%, rgba(150,110,0,1) 100%),
+                radial-gradient(ellipse at 35% 22%, #ffffff 0%, #fffeb0 15%, #ffe54c 35%, #ffd700 55%, #ffc107 72%, #ffab00 87%, #cc9000 100%);
             box-shadow:
-                inset -4px -4px 12px rgba(0, 0, 0, 0.3),
-                inset 4px 4px 12px rgba(255, 255, 255, 0.6),
-                0 0 22px rgba(255, 234, 0, 0.7), 0 0 44px rgba(255, 234, 0, 0.25);
+                inset 3px 3px 10px rgba(255,255,255,0.5),
+                inset -3px -3px 12px rgba(180,140,0,0.4),
+                inset 0 0 15px rgba(0,0,0,0.1),
+                0 0 22px rgba(255,215,0,0.7), 0 0 44px rgba(255,215,0,0.2),
+                0 4px 12px rgba(0,0,0,0.3);
         }
         .gem-diamond::before {
             content: '';
             position: absolute;
-            top: 5px;
-            left: 8px;
-            width: 16px;
-            height: 10px;
-            background: rgba(255, 255, 255, 0.6);
-            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-            transform: rotate(-15deg);
+            top: 2px; left: 4px;
+            width: 22px; height: 12px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+            border-radius: 50% 30% 20% 50%;
+            transform: rotate(-18deg);
+            filter: blur(0.5px);
         }
         .gem-diamond::after {
             content: '';
             position: absolute;
-            bottom: 6px;
-            right: 8px;
-            width: 12px;
-            height: 7px;
-            background: rgba(255, 171, 0, 0.4);
-            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-            transform: rotate(20deg);
+            bottom: 4px; right: 5px;
+            width: 14px; height: 8px;
+            background: linear-gradient(135deg, rgba(255,235,150,0.4) 0%, rgba(200,155,0,0.5) 100%);
+            border-radius: 40%;
+            transform: rotate(25deg);
         }
 
-        /* 紫水晶 Amethyst */
+        /* ========== 紫水晶 Amethyst - 紫罗兰 ========== */
         .gem-amethyst {
-            background: linear-gradient(135deg, #aa00ff 0%, #d500f9 30%, #7b1fa2 60%, #4a148c 100%);
+            background:
+                linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.6) 25%, transparent 30%),
+                linear-gradient(150deg, rgba(200,120,255,0.8) 0%, rgba(123,31,162,1) 40%, transparent 70%),
+                linear-gradient(30deg, rgba(213,0,249,0.7) 0%, rgba(74,20,140,1) 50%, transparent 80%),
+                linear-gradient(180deg, rgba(60,10,100,0.9) 0%, rgba(35,5,60,1) 100%),
+                radial-gradient(ellipse at 35% 25%, #db93ff 0%, #aa00ff 25%, #7b1fa2 50%, #4a148c 75%, #260642 100%);
             box-shadow:
-                inset -4px -4px 12px rgba(0, 0, 0, 0.5),
-                inset 4px 4px 12px rgba(225, 190, 231, 0.4),
-                0 0 18px rgba(170, 0, 255, 0.6), 0 0 36px rgba(170, 0, 255, 0.2);
+                inset 2px 2px 8px rgba(225,190,255,0.35),
+                inset -3px -3px 12px rgba(50,5,90,0.7),
+                inset 0 0 20px rgba(0,0,0,0.3),
+                0 0 15px rgba(170,0,255,0.5), 0 0 30px rgba(170,0,255,0.15),
+                0 4px 12px rgba(0,0,0,0.4);
         }
         .gem-amethyst::before {
             content: '';
             position: absolute;
-            top: 6px;
-            left: 10px;
-            width: 14px;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.45);
-            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-            transform: rotate(-15deg);
+            top: 3px; left: 5px;
+            width: 18px; height: 10px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+            border-radius: 50% 30% 20% 50%;
+            transform: rotate(-20deg);
+            filter: blur(1px);
         }
         .gem-amethyst::after {
             content: '';
             position: absolute;
-            bottom: 8px;
-            right: 10px;
-            width: 10px;
-            height: 6px;
-            background: rgba(74, 20, 140, 0.5);
-            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-            transform: rotate(20deg);
+            bottom: 5px; right: 6px;
+            width: 12px; height: 7px;
+            background: linear-gradient(135deg, rgba(190,130,255,0.3) 0%, rgba(74,20,140,0.6) 100%);
+            border-radius: 40%;
+            transform: rotate(25deg);
         }
 
-        /* 橙石榴石 Garnet */
+        /* ========== 橙石榴石 Garnet - 芬达橙 ========== */
         .gem-garnet {
-            background: linear-gradient(135deg, #ff6d00 0%, #ff9100 30%, #e65100 60%, #bf360c 100%);
+            background:
+                linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.6) 25%, transparent 30%),
+                linear-gradient(150deg, rgba(255,170,80,0.85) 0%, rgba(230,81,0,1) 40%, transparent 70%),
+                linear-gradient(30deg, rgba(255,145,0,0.75) 0%, rgba(191,54,12,1) 50%, transparent 80%),
+                linear-gradient(180deg, rgba(150,45,0,0.9) 0%, rgba(90,25,0,1) 100%),
+                radial-gradient(ellipse at 35% 25%, #ffb84d 0%, #ff8f00 25%, #e65100 50%, #bf360c 75%, #661c00 100%);
             box-shadow:
-                inset -4px -4px 12px rgba(0, 0, 0, 0.5),
-                inset 4px 4px 12px rgba(255, 224, 178, 0.4),
-                0 0 18px rgba(255, 109, 0, 0.6), 0 0 36px rgba(255, 109, 0, 0.2);
+                inset 2px 2px 8px rgba(255,220,180,0.3),
+                inset -3px -3px 12px rgba(100,30,0,0.7),
+                inset 0 0 20px rgba(0,0,0,0.3),
+                0 0 15px rgba(255,109,0,0.5), 0 0 30px rgba(255,109,0,0.15),
+                0 4px 12px rgba(0,0,0,0.4);
         }
         .gem-garnet::before {
             content: '';
             position: absolute;
-            top: 6px;
-            left: 10px;
-            width: 14px;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.45);
-            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-            transform: rotate(-15deg);
+            top: 3px; left: 5px;
+            width: 18px; height: 10px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+            border-radius: 50% 30% 20% 50%;
+            transform: rotate(-20deg);
+            filter: blur(1px);
         }
         .gem-garnet::after {
             content: '';
             position: absolute;
-            bottom: 8px;
-            right: 10px;
-            width: 10px;
-            height: 6px;
-            background: rgba(191, 54, 12, 0.5);
-            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-            transform: rotate(20deg);
+            bottom: 5px; right: 6px;
+            width: 12px; height: 7px;
+            background: linear-gradient(135deg, rgba(255,170,80,0.3) 0%, rgba(191,54,12,0.6) 100%);
+            border-radius: 40%;
+            transform: rotate(25deg);
         }
 
         /* 选中状态 */
